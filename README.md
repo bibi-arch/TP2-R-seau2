@@ -1,7 +1,5 @@
 # TP2 — Jeu d'échecs en réseau
 
-Énoncé : [`../TP/2.md`](../TP/2.md)
-
 Le projet compte trois morceaux :
 
 - un **serveur Go**, qui parle UDP chiffré avec les clients, offre une API HTTPS pour les comptes
