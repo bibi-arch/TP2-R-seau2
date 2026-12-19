@@ -1,0 +1,121 @@
+<!--
+    App.axaml — Thème et styles de l'interface.
+
+    @author Bibiane Gagné-Caron
+    @date   2026-12-18
+    @cours  420-M54, TP2
+-->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Echecs.Interface.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Styles>
+        <Fluent2Theme />
+
+        <!-- Boutons : contour néon, lueur au survol. Le gabarit est redéfini pour que les styles
+             de survol visent une partie connue (Border#cadre), peu importe le thème. -->
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#101C33" />
+            <Setter Property="Foreground" Value="#9FEFFF" />
+            <Setter Property="BorderBrush" Value="#2A6F8F" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="cadre"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.15" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button:not(.case):pointerover /template/ Border#cadre">
+            <Setter Property="Background" Value="#15304F" />
+            <Setter Property="BorderBrush" Value="#00E5FF" />
+            <Setter Property="BoxShadow" Value="0 0 14 0 #8000E5FF" />
+        </Style>
+        <Style Selector="Button:not(.case):pressed /template/ Border#cadre">
+            <Setter Property="Background" Value="#0A2540" />
+        </Style>
+        <Style Selector="Button:disabled /template/ Border#cadre">
+            <Setter Property="Opacity" Value="0.35" />
+        </Style>
+
+        <!-- Bouton principal : rempli d'un dégradé cyan → bleu, texte foncé. -->
+        <Style Selector="Button.primaire">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Color="#00E5FF" Offset="0" />
+                    <GradientStop Color="#4FA8FF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="Foreground" Value="#031018" />
+            <Setter Property="BorderBrush" Value="#00E5FF" />
+        </Style>
+        <Style Selector="Button.primaire:pointerover /template/ Border#cadre">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Color="#5CF0FF" Offset="0" />
+                    <GradientStop Color="#7BC0FF" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="BoxShadow" Value="0 0 18 0 #A000E5FF" />
+        </Style>
+
+        <!-- Bouton dangereux (abandonner) : rouge néon. -->
+        <Style Selector="Button.danger">
+            <Setter Property="Foreground" Value="#FF8DA3" />
+            <Setter Property="BorderBrush" Value="#7A2A44" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ Border#cadre">
+            <Setter Property="Background" Value="#2A0F1E" />
+            <Setter Property="BorderBrush" Value="#FF4D6D" />
+            <Setter Property="BoxShadow" Value="0 0 14 0 #80FF4D6D" />
+        </Style>
+
+        <!-- Cases de l'échiquier : aucun contour, sauf un liseré cyan au survol. -->
+        <Style Selector="Button.case">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="Button.case:pointerover /template/ Border#cadre">
+            <Setter Property="BorderBrush" Value="#00E5FF" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+
+        <!-- Listes et champs : fond sombre, contour discret. -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="#0A1222" />
+            <Setter Property="BorderBrush" Value="#1C2C4A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="#0A1222" />
+            <Setter Property="BorderBrush" Value="#1C2C4A" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+    </Application.Styles>
+</Application>

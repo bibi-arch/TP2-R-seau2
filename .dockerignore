@@ -1,0 +1,9 @@
+.git
+cles/
+config/
+interface/
+k8s/
+scripts/
+*.md
+*.exe
+*.jeton

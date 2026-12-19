@@ -1,0 +1,57 @@
+# 4-services.yaml — Services du serveur.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Le jeu, pour les clients : UDP 8081 SEULEMENT. Pas de sessionAffinity: ClientIP : c'est le
+# socket unique du client qui le garde sur son pod (le Service suit le flux UDP tant qu'il reste
+# actif, d'où le Ping toutes les 5 secondes).
+apiVersion: v1
+kind: Service
+metadata:
+  name: serveur-udp
+  namespace: echecs
+spec:
+  type: LoadBalancer
+  selector:
+    app: serveur
+  ports:
+    - name: jeu
+      port: 8081
+      targetPort: 8081
+      protocol: UDP
+---
+# Le relais entre pods : Service headless (clusterIP: None). Son nom DNS donne l'adresse de
+# CHAQUE pod prêt, et non celle d'un pod quelconque : c'est ce que veut le relais, qui doit
+# les joindre tous (net.LookupIP("serveur-interne")).
+apiVersion: v1
+kind: Service
+metadata:
+  name: serveur-interne
+  namespace: echecs
+spec:
+  clusterIP: None
+  selector:
+    app: serveur
+  ports:
+    - name: relais
+      port: 9000
+      targetPort: 9000
+      protocol: UDP
+---
+# L'API, référencée par la HTTPRoute de la Gateway (5-gateway.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: serveur-api
+  namespace: echecs
+spec:
+  type: ClusterIP
+  selector:
+    app: serveur
+  ports:
+    - name: api
+      port: 8080
+      targetPort: 8080
+      protocol: TCP

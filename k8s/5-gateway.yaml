@@ -1,0 +1,49 @@
+# 5-gateway.yaml — Gateway HTTPS.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Une seule porte d'entrée HTTPS (cours 15 et 20) : Envoy Gateway termine le TLS, puis parle
+# HTTP à l'API. Prérequis : Envoy Gateway installé (voir le README).
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: echecs-gateway
+  namespace: echecs
+spec:
+  gatewayClassName: eg
+  listeners:
+    # Sans hostname : le client se connecte par l'adresse 127.0.0.1.
+    - name: https
+      protocol: HTTPS
+      port: 443
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: gateway-tls # Secret de type tls : certificat auto-signé, 127.0.0.1 dans son SAN
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api
+  namespace: echecs
+spec:
+  parentRefs:
+    - name: echecs-gateway
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: serveur-api
+          port: 8080

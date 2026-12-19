@@ -1,0 +1,79 @@
+# 2-mariadb.yaml — Base de données MariaDB.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Service headless (cours 15) : donne le nom stable mariadb-0.mariadb au pod de la base.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb
+  namespace: echecs
+spec:
+  clusterIP: None
+  selector:
+    app: mariadb
+  ports:
+    - port: 3306
+---
+# La base de données : UN seul pod, avec son volume persistant (StatefulSet, cours 15 et 17).
+# C'est la seule partie de l'application qui garde un état. Le serveur crée ses tables au démarrage.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mariadb
+  namespace: echecs
+spec:
+  serviceName: mariadb
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mariadb
+  template:
+    metadata:
+      labels:
+        app: mariadb
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:11.8
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MARIADB_DATABASE
+              value: echecs
+            - name: MARIADB_USER
+              value: echecs
+            - name: MARIADB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-secret
+                  key: BD_MOT_DE_PASSE
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mariadb-secret
+                  key: BD_ROOT_MOT_DE_PASSE
+          # MariaDB ne parle pas HTTP : sonde tcpSocket (cours 16)
+          readinessProbe:
+            tcpSocket:
+              port: 3306
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              memory: "512Mi"
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/mysql
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

@@ -1,0 +1,12 @@
+# 0-namespace.yaml — Namespace du TP.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Tout le TP vit dans son propre namespace (cours 15) : « kubectl delete namespace echecs »
+# nettoie tout. Les noms DNS courts (serveur-interne, mariadb-0.mariadb) se résolvent dans ce namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: echecs

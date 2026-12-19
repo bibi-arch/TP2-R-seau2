@@ -1,0 +1,37 @@
+# 1-configmap.yaml — Configuration du serveur.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Tout ce qui n'est pas secret (cours 13). Les secrets (JWT_SECRET, JWT_REFRESH_SECRET,
+# RELAIS_SECRET, BD_MOT_DE_PASSE, CLE_PRIVEE) sont dans le Secret serveur-secrets, créé par
+# scripts/secrets-k8s.sh : jamais dans un manifeste.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: serveur-config
+  namespace: echecs
+data:
+  # Ports
+  PORT_UDP: "8081"    # le jeu (Service LoadBalancer serveur-udp)
+  PORT_RELAIS: "9000" # le relais entre pods (Service headless serveur-interne)
+  PORT_API: "8080"    # l'API en HTTP : la Gateway termine le TLS
+  API_TLS: "false"
+  # Durées
+  DUREE_PARTIE: "10m"     # une partie sans coup depuis 10 minutes est suspendue
+  DUREE_INVITATION: "2m"  # une invitation sans réponse expire après 2 minutes
+  DUREE_SESSION: "30s"    # une session sans aucun message depuis 30 secondes est fermée
+  # Origines autorisées (un client Go n'envoie pas d'en-tête Origin; un navigateur, oui)
+  ORIGINES: "https://127.0.0.1"
+  # Derrière Envoy, l'adresse du client est dans X-Forwarded-For (limitation par adresse)
+  CONFIANCE_XFF: "true"
+  # Base de données (StatefulSet mariadb, Service headless mariadb)
+  BD_HOTE: "mariadb-0.mariadb"
+  BD_PORT: "3306"
+  BD_NOM: "echecs"
+  BD_UTILISATEUR: "echecs"
+  # Stockfish (dans l'image) et relais
+  STOCKFISH: "/usr/games/stockfish"
+  STOCKFISH_MOVETIME_MS: "300"
+  RELAIS_DNS: "serveur-interne"

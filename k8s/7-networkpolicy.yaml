@@ -1,0 +1,56 @@
+# 7-networkpolicy.yaml — Règles réseau.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Seuls les pods du serveur joignent la base de données...
+# Attention : Docker Desktop (Kubeadm) accepte ces règles sans les appliquer, faute de plugin
+# réseau qui les supporte (voir le README). Elles le seraient sur un cluster avec Calico ou Cilium.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mariadb-depuis-serveur
+  namespace: echecs
+spec:
+  podSelector:
+    matchLabels:
+      app: mariadb
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: serveur
+      ports:
+        - protocol: TCP
+          port: 3306
+---
+# ... et le port 9000 du relais. Dès qu'une policy choisit les pods du serveur, tout ce qu'elle
+# n'autorise pas est bloqué : le jeu (8081) et l'API (8080) doivent donc rester ouverts, sinon
+# le LoadBalancer, la Gateway et les sondes ne passeraient plus.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: serveur-relais-entre-pods
+  namespace: echecs
+spec:
+  podSelector:
+    matchLabels:
+      app: serveur
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: serveur
+      ports:
+        - protocol: UDP
+          port: 9000
+    - ports: # sans « from » : depuis n'importe où
+        - protocol: UDP
+          port: 8081
+        - protocol: TCP
+          port: 8080

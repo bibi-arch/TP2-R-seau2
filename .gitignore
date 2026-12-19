@@ -1,0 +1,22 @@
+# Clés, certificats et secrets : jamais commités (voir scripts/generer-cles.sh)
+cles/
+*.key
+
+# Jetons locaux du client (fichier 0o600 généré au démarrage)
+*.jeton
+
+# Binaires
+/serveur
+/client
+/charge
+*.exe
+
+# Avalonia / .NET
+interface/**/bin/
+interface/**/obj/
+
+# Configurations des clients (générées par scripts/config-client.sh)
+config/*.json
+
+# IDE
+.idea/

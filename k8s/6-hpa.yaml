@@ -1,0 +1,27 @@
+# 6-hpa.yaml — Mise à l'échelle automatique.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Cours 17. Prérequis : metrics-server, avec --kubelet-insecure-tls
+# sur Docker Desktop (voir le README). Justification des valeurs : README, section « HPA ».
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: serveur
+  namespace: echecs
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: serveur
+  minReplicas: 2 # au moins deux pods : la disponibilité, et le relais entre pods
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60 # 60 % de la demande de 250m

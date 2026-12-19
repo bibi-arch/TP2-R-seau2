@@ -1,0 +1,14 @@
+<!--
+    MainWindow.axaml — Fenêtre principale (le contenu est construit dans MainWindow.axaml.cs).
+
+    @author Bibiane Gagné-Caron
+    @date   2026-12-18
+    @cours  420-M54, TP2
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Echecs.Interface.MainWindow"
+        Title="Échecs en réseau"
+        Width="1260" Height="740"
+        MinWidth="1120" MinHeight="640">
+</Window>

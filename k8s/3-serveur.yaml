@@ -1,0 +1,70 @@
+# 3-serveur.yaml — Deployment du serveur.
+#
+# @author Bibiane Gagné-Caron
+# @date   2026-12-18
+# @cours  420-M54, TP2
+#
+# Pas de champ replicas : c'est le HPA (6-hpa.yaml) qui décide du nombre de pods.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serveur
+  namespace: echecs
+spec:
+  selector:
+    matchLabels:
+      app: serveur
+  template:
+    metadata:
+      labels:
+        app: serveur
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true # le conteneur ne s'exécute pas en root
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: serveur
+          image: echecs-serveur:1.0.0 # étiquette de version explicite, pas :latest
+          imagePullPolicy: IfNotPresent # Docker Desktop partage ses images avec le cluster
+          ports:
+            - name: jeu
+              containerPort: 8081
+              protocol: UDP
+            - name: relais
+              containerPort: 9000
+              protocol: UDP
+            - name: api
+              containerPort: 8080
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: serveur-config
+            - secretRef:
+                name: serveur-secrets
+          resources:
+            requests:
+              cpu: "250m"      # le HPA calcule l'utilisation par rapport à cette demande
+              memory: "256Mi"
+            limits:
+              cpu: "1"         # Stockfish utilise un cœur quand il réfléchit
+              memory: "512Mi"  # Stockfish charge son réseau de neurones (environ 80 Mo) en mémoire
+          # Prêt seulement quand la base répond et que l'UDP écoute (sinon : retiré des Services)
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: api
+            periodSeconds: 5
+          # Vivant tant que le processus et Stockfish répondent (sinon : conteneur redémarré)
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: api
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
