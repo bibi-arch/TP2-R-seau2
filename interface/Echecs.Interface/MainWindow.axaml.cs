@@ -88,6 +88,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AjusterALEcran();
         Background = Palette.Fond();
         _reprendre.IsEnabled = false;
         Content = ConstruireInterface();
@@ -102,6 +103,17 @@ public partial class MainWindow : Window
         {
             if (LireConfiguration()) await ConnecterAuClientAsync();
         };
+    }
+
+    /// <summary>
+    /// Ramène la hauteur de la fenêtre à la zone utile de l'écran (sans la barre des tâches) :
+    /// sur un petit écran, la fenêtre dépasserait sinon par le bas.
+    /// </summary>
+    private void AjusterALEcran()
+    {
+        if (Screens.Primary is not { } ecran) return;
+        var hauteurUtile = ecran.WorkingArea.Height / ecran.Scaling - 40; // 40 : barre de titre et bordures
+        Height = Math.Max(MinHeight, Math.Min(Height, hauteurUtile));
     }
 
     // -------------------------------------------------------------------------------------
@@ -207,7 +219,8 @@ public partial class MainWindow : Window
         {
             Width = 330,
             Spacing = 12,
-            Margin = new Thickness(18, 0, 6, 18),
+            // Marges d'au moins 12 : le ScrollViewer coupe ce qui dépasse, dont la lueur des cartes.
+            Margin = new Thickness(18, 12, 18, 18),
             Children =
             {
                 Carte("Compte", _motDePasse, Ligne(inscription, connexion), _utilisateur, _actif),
@@ -252,7 +265,7 @@ public partial class MainWindow : Window
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,Auto"),
             RowDefinitions = new RowDefinitions("Auto,Auto"),
-            Margin = new Thickness(6, 0, 6, 18),
+            Margin = new Thickness(6, 12, 6, 18),
             VerticalAlignment = VerticalAlignment.Top,
         };
         Grid.SetColumn(cadre, 1);
@@ -289,13 +302,14 @@ public partial class MainWindow : Window
         var droite = new StackPanel
         {
             Spacing = 12,
-            Margin = new Thickness(6, 0, 18, 18),
+            Margin = new Thickness(12, 12, 18, 18),
             Children = { Carte("Partie", _infoPartie), Carte("Actions", actions), _panneauNulle, Carte("Journal", _journal) },
         };
 
+        // Barres de défilement toujours visibles : on voit qu'il reste du contenu plus bas.
         var corps = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*") };
-        var defilementGauche = new ScrollViewer { Content = gauche };
-        var defilementDroite = new ScrollViewer { Content = droite };
+        var defilementGauche = new ScrollViewer { Content = gauche, AllowAutoHide = false };
+        var defilementDroite = new ScrollViewer { Content = droite, AllowAutoHide = false };
         Grid.SetColumn(echiquier, 1);
         Grid.SetColumn(defilementDroite, 2);
         corps.Children.Add(defilementGauche);
@@ -344,7 +358,7 @@ public partial class MainWindow : Window
         return new Border
         {
             Child = contenu,
-            Margin = new Thickness(0, 0, 0, 16),
+            Margin = new Thickness(0, 0, 0, 4),
             BorderThickness = new Thickness(0, 0, 0, 1),
             BorderBrush = Palette.Degrade("#00E5FF", "#FF3FD8"),
             Background = Palette.Pinceau("#080E1C"),
@@ -397,10 +411,10 @@ public partial class MainWindow : Window
         return b;
     }
 
-    /// <summary>Des contrôles placés côte à côte.</summary>
-    private static StackPanel Ligne(params Control[] controles)
+    /// <summary>Des contrôles placés côte à côte, qui passent à la ligne s'il manque de place.</summary>
+    private static WrapPanel Ligne(params Control[] controles)
     {
-        var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var p = new WrapPanel { ItemSpacing = 8, LineSpacing = 8 };
         foreach (var c in controles) p.Children.Add(c);
         return p;
     }

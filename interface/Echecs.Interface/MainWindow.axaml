@@ -9,6 +9,6 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Echecs.Interface.MainWindow"
         Title="Échecs en réseau"
-        Width="1260" Height="740"
-        MinWidth="1120" MinHeight="640">
+        Width="1260" Height="900"
+        MinWidth="1180" MinHeight="640">
 </Window>
