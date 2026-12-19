@@ -5,5 +5,6 @@ interface/
 k8s/
 scripts/
 *.md
+docs/
 *.exe
 *.jeton

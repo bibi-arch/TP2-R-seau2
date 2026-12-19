@@ -32,6 +32,7 @@ TP2/
 ├── interface/Echecs.Interface/   interface Avalonia (C#, .NET 10)
 ├── k8s/                    manifestes, numérotés dans l'ordre où on les applique
 ├── scripts/                clés, base et serveur de développement, Secrets, prérequis du cluster
+├── docs/captures/          captures d'écran de ce README
 └── config/                 configurations des clients (créées par scripts/config-client.sh)
 ```
 
@@ -123,6 +124,22 @@ déploiement.
    coups viennent du serveur). Un second clic sur une de ces cases joue le coup.
 
 Le journal, à droite, affiche la réponse à chaque demande, avec le code d'erreur s'il y a un refus.
+
+### Captures d'écran
+
+Une partie entre deux joueurs, dans le cluster. Chez les blancs, le cavalier f3 est choisi : les
+points montrent les cases où il peut aller, et l'anneau montre la prise en e5. Le dernier coup des
+noirs (de f8 à c5) est surligné.
+
+![Partie en cours, vue des blancs](docs/captures/partie-blancs.png)
+
+La même partie chez les noirs : l'échiquier est retourné.
+
+![Partie en cours, vue des noirs](docs/captures/partie-noirs.png)
+
+L'invitation, telle que le joueur invité la reçoit, avant de l'accepter ou de la refuser.
+
+![Invitation reçue](docs/captures/invitation.png)
 
 ## Création des Secrets
 
